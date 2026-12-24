@@ -1,0 +1,6 @@
+{
+  "name": "Hisobot Jadvali",
+  "description": "O'quvchilar davomati va baholash hisoboti — 100% offline mobil dastur. Guruhlar, rangli baholash, PNG va PDF eksport.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

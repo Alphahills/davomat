@@ -19,14 +19,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Gradle ruxsatini berish
-        run: chmod +x gradlew
+      - name: Gradle sozlash
+        uses: gradle/actions/setup-gradle@v4
 
       - name: APK yig'ish
-        run: ./gradlew assembleDebug
+        run: gradle assembleDebug
 
       - name: APK faylni yuklash (Artifact)
         uses: actions/upload-artifact@v4
         with:
           name: HisobotJadvali-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+

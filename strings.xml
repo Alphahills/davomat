@@ -1,0 +1,108 @@
+<resources>
+    <string name="app_name">Hisobot Jadvali</string>
+    <string name="app_subtitle">O\'quvchilar davomati va baholash</string>
+
+    <!-- Groups -->
+    <string name="groups_label">Guruhlar</string>
+    <string name="action_add_group">Yangi guruh</string>
+    <string name="action_rename_group">Nomini o\'zgartirish</string>
+    <string name="action_delete_group">Guruhni o\'chirish</string>
+
+    <!-- Controls -->
+    <string name="label_teacher">Ustoz</string>
+    <string name="label_date">Sana</string>
+    <string name="action_today">Bugun</string>
+    <string name="status_autosaved">Avto-saqlangan</string>
+    <string name="status_saving">Saqlanmoqda…</string>
+    <string name="status_save_error">Saqlashda xatolik</string>
+
+    <!-- Actions -->
+    <string name="action_add_student">O\'quvchi</string>
+    <string name="action_export_png">Rasm (PNG)</string>
+    <string name="action_print_pdf">PDF / Chop</string>
+    <string name="action_clear_grades">Tozalash</string>
+    <string name="action_share">Ulashish</string>
+    <string name="action_cancel">Bekor qilish</string>
+    <string name="action_confirm">Tasdiqlash</string>
+    <string name="action_save">Saqlash</string>
+
+    <!-- View Mode -->
+    <string name="view_table">Jadval</string>
+    <string name="view_cards">Kartalar</string>
+
+    <!-- Brush Palette -->
+    <string name="palette_instruction">Rang tanlang:</string>
+    <string name="mode_popup">Rejim: Tanlash (Popup)</string>
+    <string name="mode_brush_prefix">Faol mo\'yqalam:</string>
+    <string name="brush_popup">Tanlash</string>
+    <string name="brush_popup_sub">Popup</string>
+    <string name="brush_green">Yashil</string>
+    <string name="brush_green_sub">A\'lo</string>
+    <string name="brush_yellow">Sariq</string>
+    <string name="brush_yellow_sub">O\'rtacha</string>
+    <string name="brush_red">Qizil</string>
+    <string name="brush_red_sub">Qoniqarsiz</string>
+    <string name="brush_blue">Ko\'k</string>
+    <string name="brush_blue_sub">Sababsiz</string>
+    <string name="brush_orange">To\'q sariq</string>
+    <string name="brush_orange_sub">Ogohlantirgan</string>
+    <string name="brush_clear">Tozalash</string>
+    <string name="brush_clear_sub">Oq</string>
+
+    <!-- Table Headers -->
+    <string name="col_teacher">Teacher /\nUstoz</string>
+    <string name="col_num">#</string>
+    <string name="col_students">Students / O\'quvchilar</string>
+    <string name="col_performance">Performance</string>
+    <string name="col_vocabulary">vocabulary</string>
+    <string name="col_listening">Listening</string>
+    <string name="col_writing">Writing</string>
+    <string name="col_group">Group /\nguruh</string>
+    <string name="empty_students_message">Ushbu guruhda o\'quvchilar yo\'q. \"O\'quvchi\" tugmasini bosib qo\'shing.</string>
+
+    <!-- Evaluation Texts -->
+    <string name="eval_green">A\'lo</string>
+    <string name="eval_yellow">O\'rtacha</string>
+    <string name="eval_red">Qoniqarsiz</string>
+    <string name="eval_blue">Darsga sababsiz kelmagan</string>
+    <string name="eval_orange">Darsda yo\'q, lekin ogohlantirgan</string>
+
+    <!-- Legend -->
+    <string name="legend_title">Ranglar izohi</string>
+    <string name="legend_blue">Darsga sababsiz kelmagan</string>
+    <string name="legend_orange">Darsda yo\'q, lekin ogohlantirgan</string>
+    <string name="legend_green">A\'lo</string>
+    <string name="legend_yellow">O\'rtacha</string>
+    <string name="legend_red">Qoniqarsiz / dars qilmagan</string>
+
+    <!-- Popover & Modals -->
+    <string name="popover_title">Rangni tanlang</string>
+    <string name="modal_add_group_title">Yangi guruh qo\'shish</string>
+    <string name="modal_add_group_desc">Yangi guruh nomini kiriting (masalan: STF42):</string>
+    <string name="modal_add_group_hint">Guruh nomi…</string>
+    <string name="modal_rename_group_title">Guruh nomini o\'zgartirish</string>
+    <string name="modal_rename_group_hint">Yangi guruh nomi…</string>
+    <string name="modal_delete_group_title">Guruhni o\'chirish</string>
+    <string name="modal_add_student_title">Yangi o\'quvchi qo\'shish</string>
+    <string name="modal_add_student_hint">Masalan: Ali Valiyev</string>
+    <string name="modal_rename_student_title">O\'quvchi ismini o\'zgartirish</string>
+    <string name="modal_rename_student_desc">O\'quvchining yangi ism-familiyasini kiriting:</string>
+    <string name="modal_rename_student_hint">Ism Familiya…</string>
+    <string name="modal_delete_student_title">O\'quvchini o\'chirish</string>
+    <string name="modal_clear_grades_title">Baholarni tozalash</string>
+    <string name="modal_edit_contact_title">Murojaat sarlavhasi</string>
+    <string name="modal_edit_org_title">Markaz / tashkilot nomi</string>
+    <string name="modal_edit_time_title">Dars vaqti</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_edit_student">O\'quvchi ismini o\'zgartirish</string>
+    <string name="cd_delete_student">O\'quvchini o\'chirish</string>
+    <string name="cd_group_options">Guruh amallari</string>
+    <string name="cd_pick_date">Sanani tanlash</string>
+    <string name="cd_teacher_locked">Ustoz ismi doimiy belgilangan</string>
+    <string name="cd_export_png">Rasm (PNG) sifatida saqlash</string>
+    <string name="cd_print_pdf">PDF yoki chop etish</string>
+    <string name="cd_clear_grades">Baholarni tozalash</string>
+    <string name="cd_add_student">Yangi o\'quvchi qo\'shish</string>
+    <string name="cd_contact_edit">Tahrirlash uchun bosing</string>
+</resources>

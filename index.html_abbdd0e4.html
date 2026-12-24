@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O'quvchilar Davomati va Baholash Hisoboti</title>
+  <style>
+    /* =========================================
+       ASOSIY USLUBLAR VA O'ZGARUVCHILAR (100% OFFLINE)
+       ========================================= */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-ui: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+
+      /* Excel jadval ranglari (rasmga 100% mos) */
+      --excel-header: #bdd7ee;
+      --excel-border: #000000;
+      --color-green: #92d050;
+      --color-yellow: #ffff00;
+      --color-red: #ff0000;
+      --color-blue: #2e75b6;
+      --color-orange: #ffc000;
+      --color-white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Calibri", "Arial", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.4;
+      padding: 14px 12px 48px;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* =========================================
+       1. YUQORI GURUHLAR PANELI (GROUPS PANEL)
+       ========================================= */
+    .groups-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .groups-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .groups-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-right: 4px;
+    }
+
+    .groups-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-ui);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .group-pill:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .group-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .group-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.1);
+    }
+
+    .group-pill.active .group-count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .groups-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* =========================================
+       2. BOSHQARUV PANELI VA RANG PALITRASI
+       ========================================= */
+    .control-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .date-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .date-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .date-input,
+    .teacher-input {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-ui);
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .date-input {
+      cursor: pointer;
+    }
+
+    .teacher-input {
+      width: 165px;
+    }
+
+    .teacher-input[readonly] {
+      background: #f1f5f9;
+      color: var(--text-main);
+      cursor: not-allowed;
+    }
+
+    .date-input:focus,
+    .teacher-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border-ui);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: var(--success-hover);
+      border-color: var(--success-hover);
+    }
+
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    /* Rang palitrasi */
+    .palette-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .palette-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .palette-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .color-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .color-btn:hover {
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    .color-btn.active {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+      background: #f8fafc;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .swatch-green { background-color: var(--color-green); }
+    .swatch-yellow { background-color: var(--color-yellow); }
+    .swatch-red { background-color: var(--color-red); }
+    .swatch-blue { background-color: var(--color-blue); }
+    .swatch-orange { background-color: var(--color-orange); }
+    .swatch-white { background-color: var(--color-white); position: relative; }
+    .swatch-white::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 45%, #ef4444 45%, #ef4444 55%, transparent 55%);
+    }
+
+    .color-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       3. EXCEL USLUBIDAGI HISOBOT VARAQASI
+       ========================================= */
+    .sheet-wrapper {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      padding: 20px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sheet-inner {
+      min-width: 850px;
+      width: 100%;
+    }
+
+    table.report-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-family: "Calibri", "Arial", sans-serif;
+      font-size: 15px;
+      color: #000000;
+      background: #ffffff;
+    }
+
+    table.report-table th,
+    table.report-table td {
+      border: 1px solid var(--excel-border);
+      padding: 4px 6px;
+      vertical-align: middle;
+      text-align: center;
+      word-wrap: break-word;
+    }
+
+    .date-empty-cell {
+      border-top: none !important;
+      border-left: none !important;
+      background: #ffffff;
+    }
+
+    .date-header-cell {
+      font-size: 16px;
+      font-weight: 700;
+      padding: 6px !important;
+      background: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .date-header-cell:hover {
+      background: #f1f5f9;
+    }
+
+    .header-row th {
+      background-color: var(--excel-header);
+      font-weight: 700;
+      font-size: 15px;
+      padding: 10px 6px;
+      line-height: 1.25;
+    }
+
+    /* Ustun kengliklari */
+    .col-teacher { width: 74px; }
+    .col-num { width: 46px; }
+    .col-student { width: 235px; }
+    .col-skill { width: 112px; }
+    .col-group { width: 88px; }
+    .col-actions { width: 64px; border: none !important; background: transparent !important; padding: 0 0 0 6px !important; }
+
+    /* Ustoz vertikal katagi */
+    .teacher-cell {
+      background: #ffffff;
+      padding: 8px 4px !important;
+      vertical-align: middle !important;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .teacher-cell:hover {
+      background: #f8fafc;
+    }
+
+    .teacher-vertical {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: inline-block;
+      min-height: 120px;
+      outline: none;
+      padding: 4px;
+      cursor: default;
+      user-select: none;
+    }
+
+    .num-cell:hover {
+      background-color: #f1f5f9;
+    }
+
+    .student-cell {
+      text-align: left !important;
+      padding: 4px 8px !important;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .student-cell:hover {
+      filter: brightness(0.96);
+    }
+
+    .editable-text {
+      outline: none;
+      display: block;
+      width: 100%;
+      min-height: 20px;
+      cursor: text;
+    }
+
+    .editable-text:focus {
+      background: rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 0 0 1.5px #2563eb;
+      border-radius: 2px;
+    }
+
+    .eval-cell {
+      cursor: pointer;
+      user-select: none;
+      font-size: 15px;
+      transition: filter 0.1s ease;
+    }
+
+    .eval-cell:hover {
+      filter: brightness(0.95);
+    }
+
+    /* Rang klasslari */
+    .bg-green { background-color: var(--color-green) !important; color: #000000; }
+    .bg-yellow { background-color: var(--color-yellow) !important; color: #000000; }
+    .bg-red { background-color: var(--color-red) !important; color: #000000; }
+    .bg-blue { background-color: var(--color-blue) !important; color: #000000; }
+    .bg-orange { background-color: var(--color-orange) !important; color: #000000; }
+    .bg-white { background-color: var(--color-white) !important; color: #000000; }
+
+    /* Qator tahrirlash / o'chirish tugmalari */
+    .row-actions-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-ui);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .icon-btn-del {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .icon-btn-del:hover {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    /* =========================================
+       4. PASTKI QISM: IZOH (LEGEND) VA MUROJAAT
+       ========================================= */
+    .bottom-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 22px;
+      padding-left: 74px;
+      padding-right: 64px;
+      gap: 24px;
+    }
+
+    table.legend-table {
+      border-collapse: collapse;
+      font-size: 14.5px;
+      width: 315px;
+    }
+
+    table.legend-table td {
+      border: 1px solid var(--excel-border);
+      padding: 3px 8px;
+      vertical-align: middle;
+    }
+
+    .legend-star {
+      width: 48px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .legend-label {
+      text-align: left;
+      background: #ffffff;
+    }
+
+    .contact-wrapper {
+      width: 340px;
+      margin-right: 88px;
+    }
+
+    table.contact-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    table.contact-table td {
+      border: 1px solid var(--excel-border);
+      padding: 4px 8px;
+      background: #ffffff;
+    }
+
+    .contact-title {
+      text-align: center;
+    }
+
+    .contact-left {
+      text-align: left;
+    }
+
+    .contact-spacer {
+      height: 18px;
+    }
+
+    /* =========================================
+       5. TEZKOR RANG TANLASH POPOVERI
+       ========================================= */
+    .quick-popover {
+      position: fixed;
+      z-index: 1000;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.2);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 220px;
+    }
+
+    .quick-popover.open {
+      display: flex;
+    }
+
+    .popover-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 6px;
+    }
+
+    .popover-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: left;
+      width: 100%;
+    }
+
+    .popover-item:hover {
+      background: #f1f5f9;
+    }
+
+    /* =========================================
+       6. MODALLAR (TASDIQLASH VA MATN KIRITISH)
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 14px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      border: 1.5px solid var(--border-ui);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* =========================================
+       7. BILDIRISHNOMA (TOAST)
+       ========================================= */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 3000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================
+       8. CHOP ETISH / PDF REJIMI (@media print)
+       ========================================= */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .no-print,
+      .col-actions,
+      .quick-popover,
+      .modal-backdrop,
+      .toast {
+        display: none !important;
+      }
+
+      .app-container {
+        max-width: 100%;
+      }
+
+      .sheet-wrapper {
+        box-shadow: none;
+        padding: 0;
+        overflow: visible;
+      }
+
+      .sheet-inner {
+        min-width: auto;
+      }
+
+      .bottom-section {
+        padding-right: 0;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+
+    /* Mobil qurilmalar uchun */
+    @media (max-width: 640px) {
+      body {
+        padding: 10px 8px 36px;
+      }
+      .groups-panel,
+      .control-panel {
+        padding: 12px;
+      }
+      .sheet-wrapper {
+        padding: 12px;
+      }
+      .color-btn {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- 1. YUQORI GURUHLAR PANELI -->
+    <div class="groups-panel no-print">
+      <div class="groups-left">
+        <span class="groups-label">Guruhlar:</span>
+        <div class="groups-tabs" id="groupsTabs">
+          <!-- JS orqali chiziladi -->
+        </div>
+      </div>
+
+      <div class="groups-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="btnAddGroup">➕ Yangi guruh</button>
+        <button type="button" class="btn btn-sm" id="btnRenameGroup">✏️ Nomini o'zgartirish</button>
+        <button type="button" class="btn btn-sm btn-danger-outline" id="btnDeleteGroup">🗑️ Guruhni o'chirish</button>
+      </div>
+    </div>
+
+    <!-- 2. BOSHQARUV PANELI (USTOZ, SANA, HARAKATLAR, RANG PALITRASI) -->
+    <div class="control-panel no-print">
+      <div class="toolbar-row">
+        <div class="date-controls">
+          <label class="date-label" for="teacherInput">🔒 Ustoz:</label>
+          <input type="text" id="teacherInput" class="teacher-input" value="Muhammadov Botir" readonly title="Ustoz ismi doimiy qilib belgilangan">
+          <label class="date-label" for="datePicker">📅 Sana:</label>
+          <input type="date" id="datePicker" class="date-input">
+          <button type="button" class="btn btn-sm" id="btnTodayDate">Bugun</button>
+          <span class="status-badge" id="saveStatus">Avto-saqlangan ✓</span>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="btnAddStudent">➕ O'quvchi qo'shish</button>
+          <button type="button" class="btn btn-success" id="btnExportPng">🖼️ Rasm (PNG) yuklab olish</button>
+          <button type="button" class="btn" id="btnPrint">🖨️ Chop etish / PDF</button>
+          <button type="button" class="btn btn-danger-outline" id="btnClearGrades">🧹 Baholarni tozalash</button>
+        </div>
+      </div>
+
+      <!-- RANG PALITRASI (MO'YQALAM REJIMI) -->
+      <div class="palette-section">
+        <div class="palette-hint">
+          <span><strong>Rang tanlang:</strong> Rangni tanlab katakka bossangiz, mos so'z avtomatik yoziladi.</span>
+          <span id="brushModeHint" style="font-weight:700; color:#2563eb;">Rejim: Tanlash (Popup)</span>
+        </div>
+
+        <div class="palette-grid" id="paletteGrid">
+          <button type="button" class="color-btn" data-color="popup">
+            <span>👆 Tanlash <span class="color-sub">(Popup)</span></span>
+          </button>
+          <button type="button" class="color-btn" data-color="green">
+            <span class="swatch swatch-green"></span>
+            <span>Yashil <span class="color-sub">(A'lo)</span></span>
+          </button>
+          <button type="button" class="color-btn" data-color="yellow">
+            <span class="swatch swatch-yellow"></span>
+            <span>Sariq <span class="color-sub">(O'rtacha)</span></span>
+          </button>
+          <button type="button" class="color-btn" data-color="red">
+            <span class="swatch swatch-red"></span>
+            <span>Qizil <span class="color-sub">(Qoniqarsiz)</span></span>
+          </button>
+          <button type="button" class="color-btn" data-color="blue">
+            <span class="swatch swatch-blue"></span>
+            <span>Ko'k <span class="color-sub">(Sababsiz yo'q)</span></span>
+          </button>
+          <button type="button" class="color-btn" data-color="orange">
+            <span class="swatch swatch-orange"></span>
+            <span>To'q sariq <span class="color-sub">(Ogohlantirgan)</span></span>
+          </button>
+          <button type="button" class="color-btn" data-color="clear">
+            <span class="swatch swatch-white"></span>
+            <span>Tozalash <span class="color-sub">(Oq)</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. ASOSIY EXCEL HISOBOT VARAQASI -->
+    <div class="sheet-wrapper">
+      <div class="sheet-inner" id="reportSheet">
+        <table class="report-table" id="reportTable">
+          <colgroup>
+            <col class="col-teacher">
+            <col class="col-num">
+            <col class="col-student">
+            <col class="col-skill">
+            <col class="col-skill">
+            <col class="col-skill">
+            <col class="col-skill">
+            <col class="col-group">
+            <col class="col-actions no-print">
+          </colgroup>
+          <thead>
+            <!-- 1-qator: Sana (bosganda kalendar ochiladi) -->
+            <tr>
+              <th class="date-empty-cell"></th>
+              <th colspan="7" class="date-header-cell" id="dateHeaderCell" title="Sanani o'zgartirish uchun bosing">
+                <span id="dateDisplayText">24/12/2026</span>
+              </th>
+              <th class="col-actions no-print"></th>
+            </tr>
+            <!-- 2-qator: Ustun sarlavhalari -->
+            <tr class="header-row">
+              <th>Teacher /<br>Ustoz</th>
+              <th>#</th>
+              <th>Students / O'quvchilar</th>
+              <th>Performance</th>
+              <th>vocabulary</th>
+              <th>Listening</th>
+              <th>Writing</th>
+              <th>Group /<br>guruh</th>
+              <th class="col-actions no-print"></th>
+            </tr>
+          </thead>
+          <tbody id="studentsTbody">
+            <!-- JS orqali avtomatik to'ldiriladi -->
+          </tbody>
+        </table>
+
+        <!-- 4. PASTKI QISM: IZOH VA MUROJAAT -->
+        <div class="bottom-section">
+          <!-- Chap tomon: Ranglar izohi -->
+          <table class="legend-table">
+            <tr>
+              <td class="legend-star bg-blue">*</td>
+              <td class="legend-label">Darsga sababsiz kelmagan</td>
+            </tr>
+            <tr>
+              <td class="legend-star bg-orange">*</td>
+              <td class="legend-label">Darsda yo'q, lekin ogohlantirgan</td>
+            </tr>
+            <tr>
+              <td class="legend-star bg-green">*</td>
+              <td class="legend-label">A'lo</td>
+            </tr>
+            <tr>
+              <td class="legend-star bg-yellow">*</td>
+              <td class="legend-label">O'rtacha</td>
+            </tr>
+            <tr>
+              <td class="legend-star bg-red">*</td>
+              <td class="legend-label">Qoniqarsiz / dars qilmagan</td>
+            </tr>
+          </table>
+
+          <!-- O'ng tomon: Murojaat va dars vaqti -->
+          <div class="contact-wrapper">
+            <table class="contact-table">
+              <tr>
+                <td class="contact-title">
+                  <div class="editable-text" contenteditable="true" id="contactTitleField" spellcheck="false">Murojaat uchun:</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="contact-left">
+                  <div id="contactPhoneField">Muhammadov Botir - +998972810604</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="contact-left">
+                  <div class="editable-text" contenteditable="true" id="contactOrgField" spellcheck="false">Nufuz</div>
+                </td>
+              </tr>
+            </table>
+
+            <div class="contact-spacer"></div>
+
+            <table class="contact-table">
+              <tr>
+                <td class="contact-left">
+                  <div class="editable-text" contenteditable="true" id="lessonTimeField" spellcheck="false">Dars vaqti:14:00-16:00</div>
+                </td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEZKOR RANG TANLASH POPOVERI -->
+  <div class="quick-popover no-print" id="quickPopover">
+    <div class="popover-title">Rangni tanlang</div>
+    <button type="button" class="popover-item" data-color="green">
+      <span class="swatch swatch-green"></span> Yashil — A'lo
+    </button>
+    <button type="button" class="popover-item" data-color="yellow">
+      <span class="swatch swatch-yellow"></span> Sariq — O'rtacha
+    </button>
+    <button type="button" class="popover-item" data-color="red">
+      <span class="swatch swatch-red"></span> Qizil — Qoniqarsiz
+    </button>
+    <button type="button" class="popover-item" data-color="blue">
+      <span class="swatch swatch-blue"></span> Ko'k — Sababsiz kelmagan
+    </button>
+    <button type="button" class="popover-item" data-color="orange">
+      <span class="swatch swatch-orange"></span> To'q sariq — Ogohlantirgan
+    </button>
+    <button type="button" class="popover-item" data-color="clear">
+      <span class="swatch swatch-white"></span> Tozalash (Oq)
+    </button>
+  </div>
+
+  <!-- TASDIQLASH MODALI -->
+  <div class="modal-backdrop no-print" id="confirmModal">
+    <div class="modal-box">
+      <div class="modal-title" id="confirmTitle">Tasdiqlash</div>
+      <div class="modal-text" id="confirmText">Ushbu amalni bajarishni xohlaysizmi?</div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="confirmCancel">Bekor qilish</button>
+        <button type="button" class="btn btn-primary" id="confirmOk">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATN KIRITISH MODALI (O'quvchi / Guruh qo'shish va nomini o'zgartirish) -->
+  <div class="modal-backdrop no-print" id="inputModal">
+    <div class="modal-box">
+      <div class="modal-title" id="inputModalTitle">Nomini kiriting</div>
+      <div class="modal-text" id="inputModalDesc"></div>
+      <input type="text" class="modal-input" id="inputModalField" placeholder="Matn kiriting...">
+      <div class="modal-actions">
+        <button type="button" class="btn" id="inputModalCancel">Bekor qilish</button>
+        <button type="button" class="btn btn-primary" id="inputModalSave">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BILDIRISHNOMA (TOAST) -->
+  <div class="toast no-print" id="toast">Saqlandi</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================
+         KONSTANTALAR VA BOSHLANG'ICH MA'LUMOTLAR
+         ========================================= */
+      const STORAGE_KEY = "hisobot_jadvali_app_v3";
+      const FIXED_TEACHER = "Muhammadov Botir";
+      const FIXED_CONTACT_PHONE = "Muhammadov Botir - +998972810604";
+
+      const COLOR_CONFIG = {
+        green:  { bg: "#92d050", text: "A'lo", cls: "bg-green", label: "Yashil (A'lo)" },
+        yellow: { bg: "#ffff00", text: "O'rtacha", cls: "bg-yellow", label: "Sariq (O'rtacha)" },
+        red:    { bg: "#ff0000", text: "Qoniqarsiz", cls: "bg-red", label: "Qizil (Qoniqarsiz)" },
+        blue:   { bg: "#2e75b6", text: "Darsga sababsiz kelmagan", cls: "bg-blue", label: "Ko'k (Sababsiz kelmagan)" },
+        orange: { bg: "#ffc000", text: "Darsda yo'q, lekin ogohlantirgan", cls: "bg-orange", label: "To'q sariq (Ogohlantirgan)" },
+        clear:  { bg: "#ffffff", text: "", cls: "bg-white", label: "Tozalash (Oq)" }
+      };
+
+      const SKILL_KEYS = ["performance", "vocabulary", "listening", "writing"];
+
+      function createBlankStudent(name, idx) {
+        return {
+          id: Date.now() + idx,
+          name: name,
+          status: "normal",
+          performance: "clear",
+          vocabulary: "clear",
+          listening: "clear",
+          writing: "clear"
+        };
+      }
+
+      function getDefaultState() {
+        const stf38Names = [
+          "Abduraxim Namozov",
+          "Asadbek Zayniddinov",
+          "E'zoza Fazliddinova",
+          "Firdavs Sayfiddinov",
+          "Fotima Murtazoyeva",
+          "Gulchehra Ibodova",
+          "Iroda Ibodova",
+          "Jamshid Hoshimov",
+          "Malika Shokirova",
+          "Marjona Narzullayeva",
+          "Mushtariy Luqmonova",
+          "Shahnoza Rajabova",
+          "Shaxboz Salomov",
+          "Shaxzoda Yusupova",
+          "Temurbek Ikromov",
+          "Zuxra Murtazoyeva"
+        ];
+
+        const stf40Names = [
+          "Charosxon Rasulova",
+          "Dinara Ibragimova",
+          "Diyor Zaripov",
+          "Diyorbek Vahobov",
+          "Durdona Nosirova",
+          "Ilyos Ilhomov",
+          "Jamshid Abdurahmonov",
+          "Maftuna Dilmurodova",
+          "Shoxjahon Boboqulov",
+          "Temur Sayfullayev",
+          "Tohirbek Tohirov",
+          "Xushnud Dilmurodov"
+        ];
+
+        return {
+          activeGroupId: "grp_stf38",
+          groups: [
+            {
+              id: "grp_stf38",
+              name: "STF38",
+              dateIso: "2026-12-24",
+              teacher: FIXED_TEACHER,
+              contactTitle: "Murojaat uchun:",
+              contactPhone: FIXED_CONTACT_PHONE,
+              contactOrg: "Nufuz",
+              lessonTime: "Dars vaqti:14:00-16:00",
+              students: stf38Names.map((n, i) => createBlankStudent(n, i + 100))
+            },
+            {
+              id: "grp_stf40",
+              name: "STF40",
+              dateIso: "2026-12-24",
+              teacher: FIXED_TEACHER,
+              contactTitle: "Murojaat uchun:",
+              contactPhone: FIXED_CONTACT_PHONE,
+              contactOrg: "Nufuz",
+              lessonTime: "Dars vaqti:14:00-16:00",
+              students: stf40Names.map((n, i) => createBlankStudent(n, i + 200))
+            }
+          ]
+        };
+      }
+
+      let appState = loadState();
+      let activeBrush = null; // null = popup mode, or 'green'|'yellow'|'red'|'blue'|'orange'|'clear'
+      let popoverTarget = null;
+      let pendingConfirmAction = null;
+      let pendingInputAction = null;
+
+      /* =========================================
+         DOM ELEMENTLAR
+         ========================================= */
+      const groupsTabs = document.getElementById("groupsTabs");
+      const teacherInput = document.getElementById("teacherInput");
+      const datePicker = document.getElementById("datePicker");
+      const dateHeaderCell = document.getElementById("dateHeaderCell");
+      const dateDisplayText = document.getElementById("dateDisplayText");
+      const tbody = document.getElementById("studentsTbody");
+
+      const contactTitleField = document.getElementById("contactTitleField");
+      const contactPhoneField = document.getElementById("contactPhoneField");
+      const contactOrgField = document.getElementById("contactOrgField");
+      const lessonTimeField = document.getElementById("lessonTimeField");
+
+      const paletteGrid = document.getElementById("paletteGrid");
+      const brushModeHint = document.getElementById("brushModeHint");
+      const quickPopover = document.getElementById("quickPopover");
+      const saveStatus = document.getElementById("saveStatus");
+      const toastEl = document.getElementById("toast");
+
+      // Modals
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmTitle = document.getElementById("confirmTitle");
+      const confirmText = document.getElementById("confirmText");
+      const confirmCancel = document.getElementById("confirmCancel");
+      const confirmOk = document.getElementById("confirmOk");
+
+      const inputModal = document.getElementById("inputModal");
+      const inputModalTitle = document.getElementById("inputModalTitle");
+      const inputModalDesc = document.getElementById("inputModalDesc");
+      const inputModalField = document.getElementById("inputModalField");
+      const inputModalCancel = document.getElementById("inputModalCancel");
+      const inputModalSave = document.getElementById("inputModalSave");
+
+      /* =========================================
+         YORDAMCHI FUNKSIYALAR
+         ========================================= */
+      function getActiveGroup() {
+        let grp = appState.groups.find((g) => g.id === appState.activeGroupId);
+        if (!grp && appState.groups.length > 0) {
+          grp = appState.groups[0];
+          appState.activeGroupId = grp.id;
+        }
+        return grp;
+      }
+
+      function formatIsoToDisplay(isoStr) {
+        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return "24/12/2026";
+        const [y, m, d] = isoStr.split("-");
+        return `${d}/${m}/${y}`;
+      }
+
+      function getTodayIso() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.groups) || parsed.groups.length === 0) {
+            return getDefaultState();
+          }
+          // Ustoz ismi va telefon raqamini doimiy qiymatda ushlab turish
+          parsed.groups.forEach((grp) => {
+            grp.teacher = FIXED_TEACHER;
+            grp.contactPhone = FIXED_CONTACT_PHONE;
+          });
+          return parsed;
+        } catch (err) {
+          return getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          saveStatus.textContent = "Avto-saqlangan ✓";
+        } catch (err) {
+          saveStatus.textContent = "Saqlashda xatolik";
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2200);
+      }
+
+      /* =========================================
+         MODALLARNI BOSHQARISH
+         ========================================= */
+      function openConfirmModal(title, text, onConfirm) {
+        confirmTitle.textContent = title;
+        confirmText.textContent = text;
+        pendingConfirmAction = onConfirm;
+        confirmModal.classList.add("open");
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.remove("open");
+        pendingConfirmAction = null;
+      }
+
+      confirmCancel.addEventListener("click", closeConfirmModal);
+      confirmOk.addEventListener("click", () => {
+        if (typeof pendingConfirmAction === "function") pendingConfirmAction();
+        closeConfirmModal();
+      });
+      confirmModal.addEventListener("click", (e) => {
+        if (e.target === confirmModal) closeConfirmModal();
+      });
+
+      function openInputModal(title, desc, initialValue, placeholder, onSave) {
+        inputModalTitle.textContent = title;
+        inputModalDesc.textContent = desc;
+        inputModalField.value = initialValue || "";
+        inputModalField.placeholder = placeholder || "";
+        pendingInputAction = onSave;
+        inputModal.classList.add("open");
+        setTimeout(() => {
+          inputModalField.focus();
+          inputModalField.select();
+        }, 40);
+      }
+
+      function closeInputModal() {
+        inputModal.classList.remove("open");
+        pendingInputAction = null;
+      }
+
+      function submitInputModal() {
+        const val = inputModalField.value.trim();
+        if (!val) {
+          showToast("Iltimos, nomini kiriting");
+          inputModalField.focus();
+          return;
+        }
+        if (typeof pendingInputAction === "function") {
+          pendingInputAction(val);
+        }
+        closeInputModal();
+      }
+
+      inputModalCancel.addEventListener("click", closeInputModal);
+      inputModalSave.addEventListener("click", submitInputModal);
+      inputModalField.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitInputModal();
+        if (e.key === "Escape") closeInputModal();
+      });
+      inputModal.addEventListener("click", (e) => {
+        if (e.target === inputModal) closeInputModal();
+      });
+
+      /* =========================================
+         GURUHLAR PANELINI CHIZISH VA BOSHQARISH
+         ========================================= */
+      function renderGroupsPanel() {
+        groupsTabs.innerHTML = "";
+        appState.groups.forEach((grp) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "group-pill" + (grp.id === appState.activeGroupId ? " active" : "");
+          btn.innerHTML = `<span>${escapeHtml(grp.name)}</span><span class="group-count">${grp.students.length}</span>`;
+          btn.addEventListener("click", () => {
+            if (appState.activeGroupId !== grp.id) {
+              appState.activeGroupId = grp.id;
+              saveState();
+              renderAll();
+              showToast(`${grp.name} guruhi tanlandi`);
+            }
+          });
+          groupsTabs.appendChild(btn);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Yangi guruh qo'shish
+      document.getElementById("btnAddGroup").addEventListener("click", () => {
+        openInputModal(
+          "Yangi guruh qo'shish",
+          "Yangi guruh nomini kiriting (masalan: STF40):",
+          "",
+          "Guruh nomi...",
+          (name) => {
+            const active = getActiveGroup();
+            const newGrp = {
+              id: "grp_" + Date.now(),
+              name: name,
+              dateIso: active ? active.dateIso : getTodayIso(),
+              teacher: FIXED_TEACHER,
+              contactTitle: active ? active.contactTitle : "Murojaat uchun:",
+              contactPhone: FIXED_CONTACT_PHONE,
+              contactOrg: active ? active.contactOrg : "Nufuz",
+              lessonTime: active ? active.lessonTime : "Dars vaqti:14:00-16:00",
+              students: []
+            };
+            appState.groups.push(newGrp);
+            appState.activeGroupId = newGrp.id;
+            saveState();
+            renderAll();
+            showToast(`"${name}" guruhi yaratildi`);
+          }
+        );
+      });
+
+      // Guruh nomini o'zgartirish
+      document.getElementById("btnRenameGroup").addEventListener("click", () => {
+        const grp = getActiveGroup();
+        if (!grp) return;
+        openInputModal(
+          "Guruh nomini o'zgartirish",
+          `"${grp.name}" guruhi uchun yangi nom kiriting:`,
+          grp.name,
+          "Yangi guruh nomi...",
+          (newName) => {
+            grp.name = newName;
+            saveState();
+            renderAll();
+            showToast(`Guruh nomi "${newName}" ga o'zgartirildi`);
+          }
+        );
+      });
+
+      // Guruhni o'chirish
+      document.getElementById("btnDeleteGroup").addEventListener("click", () => {
+        const grp = getActiveGroup();
+        if (!grp) return;
+        if (appState.groups.length <= 1) {
+          showToast("Oxirgi guruhni o'chirib bo'lmaydi");
+          return;
+        }
+        openConfirmModal(
+          "Guruhni o'chirish",
+          `"${grp.name}" guruhi va undagi barcha ${grp.students.length} ta o'quvchi ma'lumotlari o'chiriladi. Tasdiqlaysizmi?`,
+          () => {
+            appState.groups = appState.groups.filter((g) => g.id !== grp.id);
+            appState.activeGroupId = appState.groups[0].id;
+            saveState();
+            renderAll();
+            showToast(`"${grp.name}" guruhi o'chirildi`);
+          }
+        );
+      });
+
+      /* =========================================
+         ASOSIY JADVALNI CHIZISH (RENDER)
+         ========================================= */
+      function renderAll() {
+        renderGroupsPanel();
+        const grp = getActiveGroup();
+        if (!grp) return;
+        // Ustoz, sana va pastki maydonlar
+        teacherInput.value = FIXED_TEACHER;
+        datePicker.value = grp.dateIso || "2026-12-24";
+        dateDisplayText.textContent = formatIsoToDisplay(grp.dateIso);
+        contactTitleField.textContent = grp.contactTitle;
+        contactPhoneField.textContent = FIXED_CONTACT_PHONE;
+        contactOrgField.textContent = grp.contactOrg;
+        lessonTimeField.textContent = grp.lessonTime;
+
+        tbody.innerHTML = "";
+
+        const totalRows = Math.max(grp.students.length, 1);
+
+        if (grp.students.length === 0) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="teacher-cell" rowspan="1">
+              <div class="teacher-vertical" id="teacherField">${FIXED_TEACHER}</div>
+            </td>
+            <td colspan="7" style="padding:20px; color:#64748b;">Ushbu guruhda o'quvchilar yo'q. "➕ O'quvchi qo'shish" tugmasini bosing.</td>
+            <td class="col-actions no-print"></td>
+          `;
+          tbody.appendChild(tr);
+          return;
+        }
+
+        grp.students.forEach((student, idx) => {
+          const tr = document.createElement("tr");
+
+          // 1-ustun: Ustoz (1-qatorda rowspan bilan, doimiy)
+          if (idx === 0) {
+            const tdTeacher = document.createElement("td");
+            tdTeacher.className = "teacher-cell";
+            tdTeacher.rowSpan = totalRows;
+            const teacherDiv = document.createElement("div");
+            teacherDiv.className = "teacher-vertical";
+            teacherDiv.id = "teacherField";
+            teacherDiv.textContent = FIXED_TEACHER;
+            tdTeacher.appendChild(teacherDiv);
+            tr.appendChild(tdTeacher);
+          }
+
+          // 2-ustun: Tartib raqami (#)
+          const tdNum = document.createElement("td");
+          tdNum.className = "num-cell";
+          tdNum.textContent = idx + 1;
+          tdNum.title = "Ko'k yoki To'q sariq rang bilan bossangiz, o'quvchi kelmagan deb belgilanadi";
+          tdNum.addEventListener("click", () => {
+            if (activeBrush === "blue" || activeBrush === "orange" || activeBrush === "clear") {
+              applyColorToCell(idx, "performance", activeBrush);
+            }
+          });
+          tr.appendChild(tdNum);
+
+          // 3-ustun: O'quvchi ismi
+          const tdName = document.createElement("td");
+          tdName.className = "student-cell";
+          tdName.title = "Ismni o'zgartirish uchun bosing";
+          if (student.status === "blue") tdName.classList.add("bg-blue");
+          if (student.status === "orange") tdName.classList.add("bg-orange");
+
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = student.name;
+          tdName.appendChild(nameSpan);
+          tdName.addEventListener("click", () => {
+            openInputModal(
+              "O'quvchi ismini o'zgartirish",
+              "O'quvchining yangi ism-familiyasini kiriting:",
+              student.name,
+              "Ism Familiya...",
+              (newName) => {
+                grp.students[idx].name = newName;
+                saveState();
+                renderAll();
+                showToast("O'quvchi ismi yangilandi");
+              }
+            );
+          });
+          tr.appendChild(tdName);
+
+          // 4-7 ustunlar: Baholar yoki birlashgan "Kelmagan" katagi
+          if (student.status === "blue" || student.status === "orange") {
+            const cfg = COLOR_CONFIG[student.status];
+            const tdMerged = document.createElement("td");
+            tdMerged.colSpan = 4;
+            tdMerged.className = `eval-cell ${cfg.cls}`;
+            tdMerged.textContent = cfg.text;
+            tdMerged.addEventListener("click", (e) => handleEvalCellClick(e, idx, "performance"));
+            tdMerged.addEventListener("contextmenu", (e) => {
+              e.preventDefault();
+              openQuickPopover(e.currentTarget, idx, "performance");
+            });
+            tr.appendChild(tdMerged);
+          } else {
+            SKILL_KEYS.forEach((skillKey) => {
+              const colorKey = student[skillKey] || "clear";
+              const cfg = COLOR_CONFIG[colorKey] || COLOR_CONFIG.clear;
+              const tdSkill = document.createElement("td");
+              tdSkill.className = `eval-cell ${cfg.cls}`;
+              tdSkill.textContent = cfg.text;
+              tdSkill.addEventListener("click", (e) => handleEvalCellClick(e, idx, skillKey));
+              tdSkill.addEventListener("contextmenu", (e) => {
+                e.preventDefault();
+                openQuickPopover(e.currentTarget, idx, skillKey);
+              });
+              tr.appendChild(tdSkill);
+            });
+          }
+
+          // 8-ustun: Guruh nomi (faol guruh nomi)
+          const tdGroup = document.createElement("td");
+          tdGroup.textContent = grp.name;
+          tr.appendChild(tdGroup);
+
+          // 9-ustun: Tahrirlash va o'chirish tugmalari (chop etish/PNG da chiqmaydi)
+          const tdAct = document.createElement("td");
+          tdAct.className = "col-actions no-print";
+
+          const wrap = document.createElement("div");
+          wrap.className = "row-actions-wrap";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "icon-btn";
+          editBtn.textContent = "✏️";
+          editBtn.title = "O'quvchi ismini o'zgartirish";
+          editBtn.addEventListener("click", () => {
+            openInputModal(
+              "O'quvchi ismini o'zgartirish",
+              "O'quvchining yangi ism-familiyasini kiriting:",
+              student.name,
+              "Ism Familiya...",
+              (newName) => {
+                grp.students[idx].name = newName;
+                saveState();
+                renderAll();
+                showToast("O'quvchi ismi yangilandi");
+              }
+            );
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "icon-btn icon-btn-del";
+          delBtn.textContent = "🗑️";
+          delBtn.title = "O'quvchini o'chirish";
+          delBtn.addEventListener("click", () => {
+            openConfirmModal(
+              "O'quvchini o'chirish",
+              `"${student.name}" qatorini "${grp.name}" guruhidan o'chirishni tasdiqlaysizmi?`,
+              () => {
+                grp.students.splice(idx, 1);
+                saveState();
+                renderAll();
+                showToast("O'quvchi o'chirildi");
+              }
+            );
+          });
+
+          wrap.appendChild(editBtn);
+          wrap.appendChild(delBtn);
+          tdAct.appendChild(wrap);
+          tr.appendChild(tdAct);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      /* =========================================
+         RANG QO'LLASH MANTIQI
+         ========================================= */
+      function applyColorToCell(studentIdx, skillKey, colorKey) {
+        const grp = getActiveGroup();
+        if (!grp) return;
+        const student = grp.students[studentIdx];
+        if (!student) return;
+
+        if (colorKey === "blue" || colorKey === "orange") {
+          student.status = colorKey;
+        } else {
+          if (student.status !== "normal") {
+            student.status = "normal";
+            student.performance = "clear";
+            student.vocabulary = "clear";
+            student.listening = "clear";
+            student.writing = "clear";
+          }
+          student[skillKey] = colorKey;
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      function handleEvalCellClick(e, studentIdx, skillKey) {
+        e.stopPropagation();
+        if (activeBrush) {
+          applyColorToCell(studentIdx, skillKey, activeBrush);
+          closeQuickPopover();
+        } else {
+          openQuickPopover(e.currentTarget, studentIdx, skillKey);
+        }
+      }
+
+      /* =========================================
+         MO'YQALAM PALITRASI VA POPOVER
+         ========================================= */
+      paletteGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".color-btn");
+        if (!btn) return;
+        const chosen = btn.dataset.color;
+
+        if (chosen === "popup" || activeBrush === chosen) {
+          activeBrush = null;
+        } else {
+          activeBrush = chosen;
+        }
+        updatePaletteUI();
+        closeQuickPopover();
+      });
+
+      function updatePaletteUI() {
+        const buttons = paletteGrid.querySelectorAll(".color-btn");
+        buttons.forEach((btn) => {
+          if (activeBrush === null) {
+            btn.classList.toggle("active", btn.dataset.color === "popup");
+          } else {
+            btn.classList.toggle("active", btn.dataset.color === activeBrush);
+          }
+        });
+
+        if (activeBrush) {
+          brushModeHint.textContent = `Faol mo'yqalam: ${COLOR_CONFIG[activeBrush].label}`;
+        } else {
+          brushModeHint.textContent = "Rejim: Tanlash (Popup)";
+        }
+      }
+
+      function openQuickPopover(targetEl, studentIdx, skillKey) {
+        popoverTarget = { studentIdx, skillKey };
+        quickPopover.classList.add("open");
+
+        const rect = targetEl.getBoundingClientRect();
+        const popRect = quickPopover.getBoundingClientRect();
+
+        let top = rect.top - popRect.height - 8;
+        if (top < 10) top = rect.bottom + 8;
+
+        let left = rect.left + (rect.width - popRect.width) / 2;
+        if (left < 10) left = 10;
+        if (left + popRect.width > window.innerWidth - 10) {
+          left = window.innerWidth - popRect.width - 10;
+        }
+
+        quickPopover.style.top = `${top}px`;
+        quickPopover.style.left = `${left}px`;
+      }
+
+      function closeQuickPopover() {
+        quickPopover.classList.remove("open");
+        popoverTarget = null;
+      }
+
+      quickPopover.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const item = e.target.closest(".popover-item");
+        if (!item || !popoverTarget) return;
+        applyColorToCell(popoverTarget.studentIdx, popoverTarget.skillKey, item.dataset.color);
+        closeQuickPopover();
+      });
+
+      document.addEventListener("click", closeQuickPopover);
+      window.addEventListener("scroll", closeQuickPopover, true);
+      window.addEventListener("resize", closeQuickPopover);
+
+      /* =========================================
+         SANA VA KONTAKT MAYDONLARI
+         ========================================= */
+      datePicker.addEventListener("change", () => {
+        const grp = getActiveGroup();
+        if (!grp || !datePicker.value) return;
+        grp.dateIso = datePicker.value;
+        dateDisplayText.textContent = formatIsoToDisplay(grp.dateIso);
+        saveState();
+        showToast(`Sana o'zgartirildi: ${dateDisplayText.textContent}`);
+      });
+
+      dateHeaderCell.addEventListener("click", () => {
+        if (typeof datePicker.showPicker === "function") {
+          try {
+            datePicker.showPicker();
+            return;
+          } catch (e) {}
+        }
+        datePicker.focus();
+      });
+
+      document.getElementById("btnTodayDate").addEventListener("click", () => {
+        const grp = getActiveGroup();
+        if (!grp) return;
+        grp.dateIso = getTodayIso();
+        datePicker.value = grp.dateIso;
+        dateDisplayText.textContent = formatIsoToDisplay(grp.dateIso);
+        saveState();
+        showToast(`Bugungi sana o'rnatildi: ${dateDisplayText.textContent}`);
+      });
+
+      contactTitleField.addEventListener("input", () => {
+        const grp = getActiveGroup();
+        if (grp) { grp.contactTitle = contactTitleField.textContent.trim(); saveState(); }
+      });
+      contactOrgField.addEventListener("input", () => {
+        const grp = getActiveGroup();
+        if (grp) { grp.contactOrg = contactOrgField.textContent.trim(); saveState(); }
+      });
+      lessonTimeField.addEventListener("input", () => {
+        const grp = getActiveGroup();
+        if (grp) { grp.lessonTime = lessonTimeField.textContent.trim(); saveState(); }
+      });
+
+      /* =========================================
+         O'QUVCHI QO'SHISH, TOZALASH, CHOP ETISH
+         ========================================= */
+      document.getElementById("btnAddStudent").addEventListener("click", () => {
+        const grp = getActiveGroup();
+        if (!grp) return;
+        openInputModal(
+          "Yangi o'quvchi qo'shish",
+          `"${grp.name}" guruhiga yangi o'quvchi ism-familiyasini kiriting:`,
+          "",
+          "Masalan: Ali Valiyev",
+          (name) => {
+            grp.students.push(createBlankStudent(name, grp.students.length + 1));
+            saveState();
+            renderAll();
+            showToast(`"${name}" qo'shildi`);
+          }
+        );
+      });
+
+      document.getElementById("btnClearGrades").addEventListener("click", () => {
+        const grp = getActiveGroup();
+        if (!grp) return;
+        openConfirmModal(
+          "Baholarni tozalash",
+          `"${grp.name}" guruhidagi barcha o'quvchilarning baholari va kelmaganlik belgilari tozalanadi. O'quvchilar ro'yxati saqlanib qoladi. Davom etasizmi?`,
+          () => {
+            grp.students.forEach((st) => {
+              st.status = "normal";
+              st.performance = "clear";
+              st.vocabulary = "clear";
+              st.listening = "clear";
+              st.writing = "clear";
+            });
+            saveState();
+            renderAll();
+            showToast("Barcha baholar tozalandi");
+          }
+        );
+      });
+
+      document.getElementById("btnPrint").addEventListener("click", () => {
+        closeQuickPopover();
+        window.print();
+      });
+
+      /* =========================================
+         RASM (PNG) YUKLAB OLISH (100% OFFLINE CANVAS 2D)
+         ========================================= */
+      document.getElementById("btnExportPng").addEventListener("click", exportToPng);
+
+      function exportToPng() {
+        const grp = getActiveGroup();
+        if (!grp) return;
+
+        try {
+          const scale = 2; // 2x Retina sifat
+          const pad = 24;
+
+          const colW = [78, 48, 240, 118, 118, 118, 118, 95];
+          const tableW = colW.reduce((a, b) => a + b, 0);
+
+          const dateH = 32;
+          const headerH = 54;
+          const rowH = 30;
+          const studentCount = Math.max(grp.students.length, 1);
+          const studentsH = studentCount * rowH;
+
+          const bottomGap = 24;
+          const legendRowH = 26;
+          const legendH = 5 * legendRowH;
+
+          const totalW = tableW + pad * 2;
+          const totalH = pad + dateH + headerH + studentsH + bottomGap + legendH + pad;
+
+          const canvas = document.createElement("canvas");
+          canvas.width = totalW * scale;
+          canvas.height = totalH * scale;
+
+          const ctx = canvas.getContext("2d");
+          ctx.scale(scale, scale);
+
+          // Oq fon
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, totalW, totalH);
+
+          function drawCell(x, y, w, h, bgColor, text, opts = {}) {
+            if (bgColor) {
+              ctx.fillStyle = bgColor;
+              ctx.fillRect(x, y, w, h);
+            }
+            ctx.strokeStyle = "#000000";
+            ctx.lineWidth = 1.1;
+            ctx.strokeRect(x, y, w, h);
+
+            if (text) {
+              ctx.fillStyle = opts.color || "#000000";
+              ctx.font = `${opts.bold ? "bold " : ""}${opts.size || 15}px Calibri, Arial, sans-serif`;
+              ctx.textBaseline = "middle";
+
+              const lines = String(text).split("\n");
+              const lineHeight = (opts.size || 15) * 1.2;
+              const startY = y + h / 2 - ((lines.length - 1) * lineHeight) / 2;
+
+              lines.forEach((line, i) => {
+                if (opts.align === "left") {
+                  ctx.textAlign = "left";
+                  ctx.fillText(line, x + 8, startY + i * lineHeight, w - 14);
+                } else {
+                  ctx.textAlign = "center";
+                  ctx.fillText(line, x + w / 2, startY + i * lineHeight, w - 10);
+                }
+              });
+            }
+          }
+
+          let curY = pad;
+          const displayDate = formatIsoToDisplay(grp.dateIso);
+
+          // 1. Sana qatori
+          drawCell(pad + colW[0], curY, tableW - colW[0], dateH, "#ffffff", displayDate, { bold: true, size: 16 });
+          curY += dateH;
+
+          // 2. Sarlavhalar qatori
+          const headers = [
+            "Teacher /\nUstoz",
+            "#",
+            "Students / O'quvchilar",
+            "Performance",
+            "vocabulary",
+            "Listening",
+            "Writing",
+            "Group /\nguruh"
+          ];
+          let curX = pad;
+          headers.forEach((hText, i) => {
+            drawCell(curX, curY, colW[i], headerH, "#bdd7ee", hText, { bold: true, size: 15 });
+            curX += colW[i];
+          });
+          curY += headerH;
+
+          // 3. Ustoz vertikal katagi
+          const teacherY = curY;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(pad, teacherY, colW[0], studentsH);
+          ctx.strokeStyle = "#000000";
+          ctx.lineWidth = 1.1;
+          ctx.strokeRect(pad, teacherY, colW[0], studentsH);
+
+          ctx.save();
+          ctx.translate(pad + colW[0] / 2, teacherY + studentsH / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillStyle = "#000000";
+          ctx.font = "bold 24px Calibri, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(FIXED_TEACHER, 0, 0, studentsH - 16);
+          ctx.restore();
+
+          // 4. O'quvchilar qatorlari
+          grp.students.forEach((st, idx) => {
+            const y = curY + idx * rowH;
+            let x = pad + colW[0];
+
+            drawCell(x, y, colW[1], rowH, "#ffffff", String(idx + 1));
+            x += colW[1];
+
+            const nameBg = st.status === "blue" ? "#2e75b6" : st.status === "orange" ? "#ffc000" : "#ffffff";
+            drawCell(x, y, colW[2], rowH, nameBg, st.name, { align: "left" });
+            x += colW[2];
+
+            const skillsTotalW = colW[3] + colW[4] + colW[5] + colW[6];
+            if (st.status === "blue" || st.status === "orange") {
+              const cfg = COLOR_CONFIG[st.status];
+              drawCell(x, y, skillsTotalW, rowH, cfg.bg, cfg.text);
+              x += skillsTotalW;
+            } else {
+              SKILL_KEYS.forEach((sk, sIdx) => {
+                const cfg = COLOR_CONFIG[st[sk] || "clear"] || COLOR_CONFIG.clear;
+                drawCell(x, y, colW[3 + sIdx], rowH, cfg.bg, cfg.text);
+                x += colW[3 + sIdx];
+              });
+            }
+
+            drawCell(x, y, colW[7], rowH, "#ffffff", grp.name);
+          });
+
+          // 5. Pastki qism: Legend va Murojaat
+          const bottomY = curY + studentsH + bottomGap;
+          const legendX = pad + colW[0];
+          const legendStarW = colW[1];
+          const legendLabelW = colW[2] + 35;
+
+          const legendItems = [
+            { bg: "#2e75b6", text: "Darsga sababsiz kelmagan" },
+            { bg: "#ffc000", text: "Darsda yo'q, lekin ogohlantirgan" },
+            { bg: "#92d050", text: "A'lo" },
+            { bg: "#ffff00", text: "O'rtacha" },
+            { bg: "#ff0000", text: "Qoniqarsiz / dars qilmagan" }
+          ];
+
+          legendItems.forEach((item, i) => {
+            const ly = bottomY + i * legendRowH;
+            drawCell(legendX, ly, legendStarW, legendRowH, item.bg, "*", { bold: true, size: 15 });
+            drawCell(legendX + legendStarW, ly, legendLabelW, legendRowH, "#ffffff", item.text, { align: "left", size: 14.5 });
+          });
+
+          const contactX = pad + colW[0] + colW[1] + colW[2] + colW[3];
+          const contactW = colW[4] + colW[5] + colW[6];
+          drawCell(contactX, bottomY, contactW, legendRowH, "#ffffff", grp.contactTitle, { bold: true, size: 15 });
+          drawCell(contactX, bottomY + legendRowH, contactW, legendRowH, "#ffffff", FIXED_CONTACT_PHONE, { bold: true, align: "left", size: 15 });
+          drawCell(contactX, bottomY + legendRowH * 2, contactW, legendRowH, "#ffffff", grp.contactOrg, { bold: true, align: "left", size: 15 });
+          drawCell(contactX, bottomY + legendRowH * 4, contactW, legendRowH, "#ffffff", grp.lessonTime, { bold: true, align: "left", size: 15 });
+
+          // Yuklab olish (Hisobot_{GroupName}_{DD-MM-YYYY}.png)
+          const safeGroup = (grp.name || "Guruh").replace(/[^0-9a-zA-Z_-]+/g, "_");
+          const safeDate = displayDate.replace(/\//g, "-");
+          const link = document.createElement("a");
+          link.download = `Hisobot_${safeGroup}_${safeDate}.png`;
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+
+          showToast(`Rasm yuklab olindi: Hisobot_${safeGroup}_${safeDate}.png`);
+        } catch (err) {
+          showToast("Rasm yaratishda xatolik yuz berdi");
+        }
+      }
+
+      /* =========================================
+         ISHGA TUSHIRISH
+         ========================================= */
+      renderAll();
+      updatePaletteUI();
+    })();
+  </script>
+</body>
+</html>

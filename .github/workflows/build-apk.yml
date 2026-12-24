@@ -1,0 +1,32 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodi olish
+        uses: actions/checkout@v4
+
+      - name: Java 17 sozlash
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Gradle ruxsatini berish
+        run: chmod +x gradlew
+
+      - name: APK yig'ish
+        run: ./gradlew assembleDebug
+
+      - name: APK faylni yuklash (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: HisobotJadvali-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
